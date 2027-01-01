@@ -1,6 +1,6 @@
 # Dead Broke
 
-An original first-person arena party game that runs in the browser. Ten small maps, up to four players on one screen or online rooms with friends, bots, and two modes:
+An original first-person arena party game that runs in the browser. Twelve small maps, up to four players on one screen or online rooms with friends, bots, and two modes:
 
 - **Wager:** bow, knife shooter and throwing axes. Kills earn coins, and an axe hit wipes them out.
 - **Weapon ladder:** 15 weapons, one kill each, fists last.
