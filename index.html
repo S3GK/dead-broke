@@ -3349,10 +3349,11 @@ addEventListener('resize',layout);
 const put=(h,k,v,html)=>{if(h.last[k]!==v){h.last[k]=v;html?h[k].innerHTML=v:h[k].textContent=v}};
 const rounds=a=>{const W=gunOf(a);return W.mag?`<span>${a.rl>0?'Reloading':(a.magOf===W?Math.max(0,a.mag)+' / '+Math.max(0,a.res??0):W.mag+' / '+spare(W))+(a.magOf===W&&a.mag<=W.mag*.25&&a.res>0&&prompt(a,'reload')?`, ${prompt(a,'reload')} to reload`:'')}</span>`:''};
 let leadNow=null;const leadV=V();
-/* a crown tag follows the leader on screen and slides along the edge when they are out of view */
+/* a crown tag sits over the leader, but only while this player really has them in sight: never through a wall, never off at the edge */
+const leadSeen=(a,L)=>{const e=eye(a);return canSee(e,eye(L))||canSee(e,V(L.pos.x,L.pos.y+L.h*.45,L.pos.z))};
 function drawLead(h,a,i,L){
   if(teams())return teamLine(h);h.first.hidden=!L;h.lead.hidden=!L||L===a||!L.alive||!a.alive;if(!L)return;const mine=L===a;h.first.classList.toggle('me',mine);put(h,'firstT',L.ladder?mine?`You're the leader, weapon ${Math.min(L.level+1,15)}`:`Leader: ${L.name}, ${gunOf(L).name}`:mine?`You're the leader, ${a.coins}`:`Leader: ${L.name}, ${L.coins}`);if(h.lead.hidden)return;
-  const c=cams[i],v=views()[i],w=v[2],H=v[3];leadV.set(L.pos.x,L.pos.y+L.h+1.05,L.pos.z).applyMatrix4(c.matrixWorldInverse);const front=leadV.z<0;let x,y;if(front){leadV.applyMatrix4(c.projectionMatrix);x=leadV.x;y=leadV.y}else{const l=Math.max(Math.abs(leadV.x),.01);x=Math.sign(leadV.x)*2;y=clamp(leadV.y/l,-.5,.3)}
+  const c=cams[i],v=views()[i],w=v[2],H=v[3];leadV.set(L.pos.x,L.pos.y+L.h+1.05,L.pos.z).applyMatrix4(c.matrixWorldInverse);if(leadV.z>=0){h.lead.hidden=true;return}leadV.applyMatrix4(c.projectionMatrix);let x=leadV.x,y=leadV.y;if(Math.abs(x)>1||y<-1||y>1.6||!leadSeen(a,L)){h.lead.hidden=true;return}
   x=clamp(x,-.86,.86);y=clamp(y,-.62,.66);put(h,'leadT',Math.round(L.pos.distanceTo(a.pos))+' m');h.lead.style.transform=`translate(${(x*.5+.5)*w}px,${(.5-y*.5)*H}px) translate(-50%,-100%)`}
 /*HUD3*/
 function drawHud(){
